@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" 
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  firstName          String
+  lastName           String
+  email              String    @unique
+  password           String
+  role               String
+  program            String
+  registeredSections Section[] @relation("RegisteredSections") 
+  comments           Comment[]
+}
+
+model Section {
+  crn                String      @id
+  courseCode         String
+  courseName         String
+  creditHours        Int
+  instructorId       Int
+  program            String
+  semesterId         String
+
+  semester           Semester    @relation(fields: [semesterId], references: [id])
+  assessments        Assessment[]
+  comments           Comment[]
+  registeredUsers    User[]      @relation("RegisteredSections")
+}
+
+model Semester {
+  id         String    @id  
+  label      String
+  isDefault  Boolean
+  sections   Section[]
+}
+
+model AssessmentType {
+  id          String        @id    
+  label       String
+  assessments Assessment[]
+}
+
+model Assessment {
+  id           Int            @id @default(autoincrement())
+  title        String
+  sectionCRN   String
+  typeId       String
+  dueDate      DateTime
+  effortHours  Int
+  weight       Int
+
+  section      Section        @relation(fields: [sectionCRN], references: [crn])
+  type         AssessmentType @relation(fields: [typeId], references: [id])
+  comments     Comment[]
+}
+
+model Comment {
+  id               Int       @id @default(autoincrement())
+  sectionCRN       String
+  authorId         Int
+  title            String
+  content          String
+  createdDate      DateTime
+  replyToCommentId Int?      
+
+  section          Section   @relation(fields: [sectionCRN], references: [crn])
+  author           User      @relation(fields: [authorId], references: [id])
+  assessmentId     Int?
+  assessment       Assessment? @relation(fields: [assessmentId], references: [id])
+}
+
+
